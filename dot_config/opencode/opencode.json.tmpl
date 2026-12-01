@@ -2,7 +2,7 @@
 {{- $mcpList := glob $mcpPath -}}
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "Claude Opus 4.6",
+  "model": "anthropic/claude-opus-5-5",
   "default_agent": "plan",
   "permission": {
     "bash": {
@@ -72,16 +72,6 @@
       "*.env.example": "allow"
     },
     "webfetch": "allow"
-  },
-  "agent": {
-    "build": {},
-    "plan": {}
-  },
-  "tools": {
-    {{- range $index, $mcp := $mcpList }}
-    {{- if $index }},{{ end }}
-    "{{ base $mcp | trimSuffix ".json" }}": true
-    {{- end }}
   },
   "mcp": {
     {{- range $index, $mcp := $mcpList }}
