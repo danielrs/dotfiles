@@ -16,6 +16,7 @@ keybinds clear-defaults=true {
         bind "d" { NewPane "down"; SwitchToMode "normal"; }
         bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
         bind "f" { ToggleFocusFullscreen; SwitchToMode "normal"; }
+        bind "g" { IgnorePaneOutput; SwitchToMode "normal"; }
         bind "h" { MoveFocus "left"; }
         bind "j" { MoveFocus "down"; }
         bind "k" { MoveFocus "up"; }
@@ -23,6 +24,8 @@ keybinds clear-defaults=true {
         bind "n" { NewPane; SwitchToMode "normal"; }
         bind "p" { SwitchFocus; }
         bind "r" { NewPane "right"; SwitchToMode "normal"; }
+        bind "u" { MutePane; SwitchToMode "normal"; }
+        bind "v" { WatchPane; SwitchToMode "normal"; }
         bind "w" { ToggleFloatingPanes; SwitchToMode "normal"; }
         bind "z" { TogglePaneFrames; SwitchToMode "normal"; }
     }
@@ -53,6 +56,7 @@ keybinds clear-defaults=true {
         bind "n" { NewTab; SwitchToMode "normal"; }
         bind "r" { SwitchToMode "renametab"; TabNameInput 0; }
         bind "s" { ToggleActiveSyncTab; SwitchToMode "normal"; }
+        bind "u" { MuteTab; SwitchToMode "normal"; }
         bind "x" { CloseTab; SwitchToMode "normal"; }
         bind "tab" { ToggleTab; }
     }
@@ -116,6 +120,9 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "normal"
         }
+        bind "i" { ToggleSessionCard; SwitchToMode "normal"; }
+        bind "n" { GoToNextAttention; SwitchToMode "normal"; }
+        bind "u" { MuteSession; SwitchToMode "normal"; }
         bind "w" {
             LaunchOrFocusPlugin "session-manager" {
                 floating true
@@ -139,7 +146,6 @@ keybinds clear-defaults=true {
         bind "Alt j" { MoveFocus "down"; }
         bind "Alt k" { MoveFocus "up"; }
         bind "Alt l" { MoveFocusOrTab "right"; }
-        bind "Alt n" { NewPane; SwitchToMode "normal"; }
         bind "Alt i" {
             Run "lsai-zellij-select" {
                 name "Jump to AI session"
@@ -153,6 +159,7 @@ keybinds clear-defaults=true {
         }
     }
     shared_except "locked" {
+        bind "Alt n" { NewPane; }
         bind "Alt q" { Quit; }
     }
     shared_except "locked" "session" {
@@ -260,16 +267,22 @@ theme "catppuccin-latte"
 // changing these requires a restart to take effect.
 
 plugins {
-    compact-bar location="zellij:compact-bar"
+    compact-bar location="zellij:bars" {
+        role "compact-bar"
+    }
     configuration location="zellij:configuration"
     filepicker location="zellij:strider" {
         cwd "/"
     }
     plugin-manager location="zellij:plugin-manager"
     session-manager location="zellij:session-manager"
-    status-bar location="zellij:status-bar"
+    status-bar location="zellij:bars" {
+        role "status-bar"
+    }
     strider location="zellij:strider"
-    tab-bar location="zellij:tab-bar"
+    tab-bar location="zellij:bars" {
+        role "tab-bar"
+    }
     welcome-screen location="zellij:session-manager" {
         welcome_screen true
     }
@@ -280,5 +293,7 @@ plugins {
 // eg. "https://example.com/my-plugin.wasm"
 
 load_plugins {
+    "zellij:bars" {
+        role "link"
+    }
 }
-

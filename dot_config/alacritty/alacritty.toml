@@ -13,6 +13,7 @@ TERM = "xterm-256color"
 
 [window]
 decorations = "Full"
+resize_increments = true
 opacity = 0.9875
 option_as_alt = "Both"
 
