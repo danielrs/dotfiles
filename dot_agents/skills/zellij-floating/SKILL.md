@@ -1,10 +1,16 @@
 ---
 name: zellij-floating
-description: >-
-    Open a Zellij floating window
+description: |-
+  Open a Zellij floating window with a shell or command.
+
+  When to use:
+
+  - User asks to open a Zellij floating window.
+metadata:
+  category: multiplexer
 ---
 
-# Zellij float window
+# Zellij floating window
 
 ## When to use
 
@@ -35,6 +41,3 @@ Execute the following to open with the given CLI (including alternative shells):
 ```
 zellij run --floating --close-on-exit --cwd <Target Directory> -- <Command>
 ```
-
-
-

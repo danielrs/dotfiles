@@ -1,14 +1,25 @@
 ---
 name: hunk-review
-description: >-
-  Review diffs in live Hunk sessions: inspect focus, navigate files and hunks, reload contents,
-  and add inline notes and highlights. Fetch, address, and reply to the user's review comments.
+description: |-
+  Review diffs in live Hunk sessions.
+
+  Inspect focus, navigate files and hunks, reload contents, and add inline notes and highlights.
+
+  Fetch, address, and reply to the user's review comments.
+
+  When to use:
+
+  - User wants to iterate on feedback in a live hunk session.
 license: MIT
 metadata:
   category: software-development
 ---
 
 # Hunk Review
+
+## When to use
+
+- User wants to iterate on feedback in a live hunk session.
 
 ## Load CLI Instructions
 
