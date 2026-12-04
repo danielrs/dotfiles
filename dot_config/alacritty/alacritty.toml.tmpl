@@ -29,24 +29,25 @@ y = 0
 history = 10000
 multiplier = 3
 
+{{ $font := .fonts.config.terminal -}}
 [font]
-size = 14.00
+size = {{ $font.size | float64 | printf "%.2f" }}
 
 [font.normal]
-family = "SauceCodePro Nerd Font"
-style = "Medium"
+family = {{ $font.family | quote }}
+style = {{ $font.styles.normal | quote }}
 
 [font.bold]
-family = "SauceCodePro Nerd Font"
-style = "SemiBold"
+family = {{ $font.family | quote }}
+style = {{ $font.styles.bold | quote }}
 
 [font.italic]
-family = "SauceCodePro Nerd Font"
-style = "Medium Italic"
+family = {{ $font.family | quote }}
+style = {{ $font.styles.italic | quote }}
 
 [font.bold_italic]
-family = "SauceCodePro Nerd Font"
-style = "SemiBold Italic"
+family = {{ $font.family | quote }}
+style = {{ $font.styles.bold_italic | quote }}
 
 [font.offset]
 x = 0

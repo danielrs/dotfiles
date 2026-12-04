@@ -1,0 +1,15 @@
+{{- /*
+  Renders a CSS `font-family` list from a font config (family + fallbacks),
+  quoting names that contain spaces.
+
+  Usage: {{ template "font-css-family" .fonts.config.editor }}
+*/ -}}
+{{- $names := list -}}
+{{- range prepend (.fallbacks | default list) .family -}}
+{{-   if contains " " . -}}
+{{-     $names = append $names (printf "'%s'" .) -}}
+{{-   else -}}
+{{-     $names = append $names . -}}
+{{-   end -}}
+{{- end -}}
+{{- join ", " $names -}}

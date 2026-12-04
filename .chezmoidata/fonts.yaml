@@ -1,5 +1,32 @@
-nerd_fonts:
-  base_url: https://github.com/ryanoasis/nerd-fonts/releases/latest/download
-  items:
-  - JetBrainsMono.zip
-  - SourceCodePro.zip
+fonts:
+  config:
+    editor:
+      family: "Maple Mono NF"
+      fallbacks: ["Symbols Nerd Font", "Menlo", "DejaVu Sans Mono", "monospace"]
+      size: 13
+      weight: 500
+      ligatures: false
+    terminal:
+      family: "Maple Mono NF"
+      fallbacks: ["Symbols Nerd Font", "Menlo", "DejaVu Sans Mono", "monospace"]
+      size: 13
+      styles:
+        normal: Medium
+        bold: SemiBold
+        italic: Medium Italic
+        bold_italic: SemiBold Italic
+      ligatures: false
+  providers:
+    - provider: maple-font
+      base_url: https://github.com/subframe7536/maple-font/releases/latest/download
+      items:
+      - MapleMono-NF-unhinted.zip
+    - provider: nerd-fonts
+      base_url: https://github.com/ryanoasis/nerd-fonts/releases/latest/download
+      items:
+      - FiraCode.zip
+      - Iosevka.zip
+      - IosevkaTerm.zip
+      - JetBrainsMono.zip
+      - NerdFontsSymbolsOnly.zip
+      - SourceCodePro.zip        # NOTE: keeping while we migrate to another one

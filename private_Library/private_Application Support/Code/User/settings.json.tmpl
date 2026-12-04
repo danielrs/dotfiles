@@ -1,7 +1,8 @@
 {
-    "editor.fontFamily": "'SauceCodePro Nerd Font', 'Droid Sans Mono', monospace",
-    "editor.fontWeight": "500",
-    "editor.fontSize": 14,
+    "editor.fontFamily": {{ includeTemplate "font-css-family" .fonts.config.editor | toJson }},
+    "editor.fontWeight": {{ .fonts.config.editor.weight | toString | toJson }},
+    "editor.fontSize": {{ .fonts.config.editor.size }},
+    "editor.fontLigatures": {{ .fonts.config.editor.ligatures }},
     "files.trimTrailingWhitespace": true,
     "telemetry.telemetryLevel": "off",
     "workbench.colorTheme": "Catppuccin Latte",

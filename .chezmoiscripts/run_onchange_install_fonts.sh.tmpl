@@ -3,39 +3,46 @@
 
 set -e -u -o pipefail
 . '{{ .chezmoi.sourceDir }}/scripts/helper.sh'
-runtitle "Installing Nerd Fonts..."
+runtitle "Installing Fonts..."
 
 # detect system
 
 if [ "$(uname)" = Darwin ]; then
-    PREFIX="$HOME/Library/Fonts/nerd-fonts"
+    PREFIX="$HOME/Library/Fonts"
 
 elif [ "$(uname)" = Linux ]; then
-    PREFIX="$HOME/.local/share/fonts/nerd-fonts"
+    PREFIX="$HOME/.local/share/fonts"
 
 else
     echo "unable to detect system"
     exit 1
 fi
 
-# cleanup prefix
-
-rm -rf "$PREFIX"
-
 # download and install fonts
 
-BASE_URL='{{ .nerd_fonts.base_url }}'
+BASE_URL='TBD'
+INSTALL_DIR="$PREFIX/tbd"
 
-install_nerd_font() {
+install_font() {
   local zipname="$1"
   local dirname="${zipname%.*}"
   echo "Downloading $BASE_URL/$zipname" | tr -s '/'
   curl --no-progress-meter -fSL "$BASE_URL/$zipname" -O
-  mkdir -p "$PREFIX/$dirname"
-  unzip -q "./$zipname" -d "$PREFIX/$dirname"
+  mkdir -p "$INSTALL_DIR/$dirname"
+  unzip -q "./$zipname" -d "$INSTALL_DIR/$dirname"
   rm "./$zipname"
 }
 
-{{ range .nerd_fonts.items -}}
-install_nerd_font "{{ . }}"
+{{ range .fonts.providers -}}
+
+# provider: {{ .provider }}
+
+BASE_URL='{{ .base_url }}'
+INSTALL_DIR="$PREFIX/{{ .provider }}"
+rm -rf "$INSTALL_DIR"
+
+{{ range .items -}}
+install_font "{{ . }}"
+{{ end -}}
+{{ "\n" -}} {{- /* Keeps pretty spacing between providers */ -}}
 {{ end -}}

@@ -16,8 +16,13 @@
   "title_bar": {
     "show_branch_status_icon": true
   },
-  "buffer_font_family": "SauceCodePro Nerd Font Mono",
-  "buffer_font_size": 14,
+  "buffer_font_family": {{ .fonts.config.editor.family | toJson }},
+  "buffer_font_fallbacks": {{ .fonts.config.editor.fallbacks | toJson }},
+  "buffer_font_size": {{ .fonts.config.editor.size }},
+  "buffer_font_weight": {{ .fonts.config.editor.weight }},
+  "buffer_font_features": {
+    "calt": {{ .fonts.config.editor.ligatures }}
+  },
   "ui_font_size": 16,
   "vim_mode": true,
   "auto_signature_help": true,

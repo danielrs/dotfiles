@@ -5,11 +5,13 @@
 # Running the following command will show available fonts:
 # $ kitty list-fonts
 
-font_family      SauceCodePro Nerd Font Semibold
-bold_font        SauceCodePro Nerd Font Bold
-italic_font      SauceCodePro Nerd Font Semibold Italic
-bold_italic_font SauceCodePro Nerd Font Bold Italic
-font_size 14.0
+{{ $font := .fonts.config.terminal -}}
+font_family      family={{ $font.family | quote }} style={{ $font.styles.normal | quote }}
+bold_font        family={{ $font.family | quote }} style={{ $font.styles.bold | quote }}
+italic_font      family={{ $font.family | quote }} style={{ $font.styles.italic | quote }}
+bold_italic_font family={{ $font.family | quote }} style={{ $font.styles.bold_italic | quote }}
+font_size {{ $font.size | float64 | printf "%.1f" }}
+disable_ligatures {{ $font.ligatures | ternary "never" "always" }}
 
 # Cursor
 
