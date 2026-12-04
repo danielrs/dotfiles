@@ -18,8 +18,9 @@ fonts:
       ligatures: false
       # Per-app overrides, deep-merged over the settings above.
       overrides:
-        alacritty: # Font smoothing on renders heavier, so we use lighter styles.
-          styles:
+        alacritty:
+          size: 13.5 # Preferred size; rerun scripts/dock-size-for-font.swift after changing.
+          styles: # Font smoothing renders heavier, so we use lighter styles.
             normal: Regular
             bold: Medium
             italic: Italic
