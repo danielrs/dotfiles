@@ -16,6 +16,15 @@ fonts:
         italic: Medium Italic
         bold_italic: SemiBold Italic
       ligatures: false
+      # Per-app overrides, deep-merged over the settings above.
+      overrides:
+        alacritty: # Font smoothing on renders heavier, so we use lighter styles.
+          styles:
+            normal: Regular
+            bold: Medium
+            italic: Italic
+            bold_italic: Medium Italic
+        kitty: {}
   providers:
     - provider: maple-font
       base_url: https://github.com/subframe7536/maple-font/releases/latest/download

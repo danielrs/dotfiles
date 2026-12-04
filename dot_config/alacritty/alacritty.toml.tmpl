@@ -29,7 +29,7 @@ y = 0
 history = 10000
 multiplier = 3
 
-{{ $font := .fonts.config.terminal -}}
+{{ $font := mergeOverwrite (deepCopy .fonts.config.terminal) (dig "overrides" "alacritty" dict .fonts.config.terminal) -}}
 [font]
 size = {{ $font.size | float64 | printf "%.2f" }}
 

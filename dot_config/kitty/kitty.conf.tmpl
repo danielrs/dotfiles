@@ -5,7 +5,7 @@
 # Running the following command will show available fonts:
 # $ kitty list-fonts
 
-{{ $font := .fonts.config.terminal -}}
+{{ $font := mergeOverwrite (deepCopy .fonts.config.terminal) (dig "overrides" "kitty" dict .fonts.config.terminal) -}}
 font_family      family={{ $font.family | quote }} style={{ $font.styles.normal | quote }}
 bold_font        family={{ $font.family | quote }} style={{ $font.styles.bold | quote }}
 italic_font      family={{ $font.family | quote }} style={{ $font.styles.italic | quote }}
