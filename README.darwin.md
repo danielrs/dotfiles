@@ -9,19 +9,21 @@
 
 #### Dock size
 
-Set preferred size (note default is `64`), some recommendations:
-
-- MacBook Pro 16 Intel `54`.
-
-- MacBook Pro 16 M4 `56`.
-
-- MacBook Pro 14 M5 `48`.
+Pick a size where a maximized Alacritty fits a whole number of rows, so there's
+no gap below the last one (e.g. under the Zellij status bar). It depends on the
+font, font size, and screen, so recalculate after changing any of them:
 
 ```
-defaults write com.apple.dock tilesize -int 56; killall Dock
+~/.dotfiles/scripts/dock-size-for-font.swift
 ```
 
-Note the best size heavily depends on the font size, menu bar size, and etc.
+Then set the size it suggests (note default is `64`):
+
+```
+defaults write com.apple.dock tilesize -int 50; killall Dock
+```
+
+See the script for options and assumptions.
 
 #### Display
 
