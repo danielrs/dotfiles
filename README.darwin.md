@@ -9,12 +9,14 @@
 
 #### Dock size
 
-Pick a size where a maximized Alacritty fits a whole number of rows, so there's
+Pick a size where a maximized terminal fits a whole number of rows, so there's
 no gap below the last one (e.g. under the Zellij status bar). It depends on the
-font, font size, and screen, so recalculate after changing any of them:
+terminal, font, font size, and screen, so recalculate after changing any of
+them:
 
 ```
-~/.dotfiles/scripts/dock-size-for-font.swift
+~/.dotfiles/scripts/dock-size-for-font.swift                     # Alacritty
+~/.dotfiles/scripts/dock-size-for-font.swift --terminal zellij   # Zellij terminal
 ```
 
 Then set the size it suggests (note default is `64`):
