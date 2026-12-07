@@ -1,23 +1,28 @@
 #!/usr/bin/env swift
 //
-// Finds the Dock sizes for which a maximized Alacritty window fits a whole
+// Finds the Dock sizes for which a maximized terminal window fits a whole
 // number of rows, so there is no gap below the last row (e.g. under the
 // Zellij status bar).
 //
-// Font family, style, and size default to the Alacritty values from
-// `.chezmoidata/fonts.yaml` (terminal config + alacritty overrides).
+// Supports Alacritty (the default) and the Zellij terminal, selected with
+// `--terminal`. Font family, style, and size default to the terminal's values
+// from `.chezmoidata/fonts.yaml` (terminal config + the terminal's overrides).
 //
-// Usage: dock-size-for-font.swift [--family NAME] [--style NAME] [--size PT]
+// Usage: dock-size-for-font.swift [--terminal alacritty|zellij]
+//                                 [--family NAME] [--style NAME] [--size PT]
+//                                 [--line-height MULTIPLIER]
 //                                 [--dock-min SIZE] [--dock-max SIZE]
 //                                 [--dock-prefer SIZE] [--title-bar PT]
+//
+// `--line-height` is the Zellij terminal's `line_height` (defaults to 1.0).
 //
 // The suggested Dock size is the aligned one closest to `--dock-prefer`
 // (defaults to the current Dock size), within `--dock-min` (32) and
 // `--dock-max` (64, the macOS default). Ties go to the smaller size.
 //
 // Assumptions:
-//   - Terminal is Alacritty, the only one supported. Cell and title bar
-//     heights differ per terminal; see `Terminal` below to add another.
+//   - Cell and title bar heights differ per terminal, so other terminals
+//     may not align; see `Terminal` below to add another.
 //   - Window fills the visible area of the main screen, with no padding or
 //     font offset.
 //   - Title bar height is the terminal's default. Use `--title-bar` if the
@@ -36,7 +41,7 @@ func fail(_ message: String) -> Never {
 // Terminal
 // ----------------
 // Everything specific to a terminal app lives here. To support another one,
-// add a `Terminal` value and a way to select it (e.g. a `--terminal` option).
+// add a `Terminal` value to `terminals`.
 
 struct Terminal {
     let name: String
@@ -44,8 +49,18 @@ struct Terminal {
     let overridesKey: String
     /// Default title bar height, in points.
     let titleBarHeight: Double
-    /// Cell height in pixels, for a font loaded at `size * scale` pixels.
-    let cellHeight: (CTFont) -> Int
+    /// Whether the terminal has a line height multiplier.
+    let hasLineHeight: Bool
+    /// Cell height in pixels, for a font loaded at `size * scale` pixels and
+    /// a line height multiplier.
+    let cellHeight: (CTFont, Double) -> Int
+}
+
+/// Big-endian integer from a font table.
+func tableValue(_ font: CTFont, _ tag: CTFontTableTag, offset: Int, signed: Bool = true) -> Int? {
+    guard let table = CTFontCopyTable(font, tag, []) as Data?, table.count >= offset + 2 else { return nil }
+    let raw = UInt16(table[offset]) << 8 | UInt16(table[offset + 1])
+    return signed ? Int(Int16(bitPattern: raw)) : Int(raw)
 }
 
 let alacritty = Terminal(
@@ -55,15 +70,45 @@ let alacritty = Terminal(
     // macOS 26, but Alacritty 0.17 is built against an older SDK and still
     // gets 28 pt.
     titleBarHeight: 28,
+    hasLineHeight: false,
     // Same as crossfont on macOS: rounded ascent + descent + leading.
-    cellHeight: { font in
+    cellHeight: { font, _ in
         Int(
             CTFontGetAscent(font).rounded() + CTFontGetDescent(font).rounded()
                 + CTFontGetLeading(font).rounded())
     }
 )
 
-let terminal = alacritty
+let zellij = Terminal(
+    name: "Zellij",
+    overridesKey: "zellij",
+    // With `window_decorations true`. Zellij 0.46 is built against the
+    // macOS 26 SDK, so it gets the taller title bar.
+    titleBarHeight: 32,
+    hasLineHeight: true,
+    // Same as zellij-terminal: ascent + descent + leading in font units
+    // (OS/2 typographic metrics when the font asks for them, else hhea),
+    // scaled and rounded once, then multiplied by `line_height`.
+    cellHeight: { font, lineHeight in
+        guard let unitsPerEm = tableValue(font, CTFontTableTag(kCTFontTableHead), offset: 18, signed: false),
+            unitsPerEm > 0
+        else { fail("unable to read font metrics") }
+        let os2 = CTFontTableTag(kCTFontTableOS2)
+        let hhea = CTFontTableTag(kCTFontTableHhea)
+        var units: [Int?] = []
+        let useTypoMetrics = (tableValue(font, os2, offset: 62, signed: false) ?? 0) & 0x80 != 0
+        if useTypoMetrics, let ascent = tableValue(font, os2, offset: 68), ascent != 0 {
+            units = [ascent, tableValue(font, os2, offset: 70).map { -$0 }, tableValue(font, os2, offset: 72)]
+        } else {
+            units = [tableValue(font, hhea, offset: 4), tableValue(font, hhea, offset: 6).map { -$0 }, tableValue(font, hhea, offset: 8)]
+        }
+        let factor = Float(CTFontGetSize(font)) / Float(unitsPerEm)
+        let natural = max(units.reduce(Float(0)) { $0 + Float($1 ?? 0) * factor }.rounded(), 1)
+        return Int(lineHeight == 1 ? natural : max((natural * Float(lineHeight)).rounded(), 1))
+    }
+)
+
+let terminals = ["alacritty": alacritty, "zellij": zellij]
 
 // Arguments
 // ----------------
@@ -74,9 +119,13 @@ var size: Double?
 var minTile = 32
 var maxTile = 64
 var preferTile: Int?
-var titleBarHeight = terminal.titleBarHeight
+var terminal = alacritty
+var lineHeightOption: Double?
+var titleBarOption: Double?
 let usage = """
-    Usage: dock-size-for-font.swift [--family NAME] [--style NAME] [--size PT]
+    Usage: dock-size-for-font.swift [--terminal alacritty|zellij]
+                                    [--family NAME] [--style NAME] [--size PT]
+                                    [--line-height MULTIPLIER]
                                     [--dock-min SIZE] [--dock-max SIZE]
                                     [--dock-prefer SIZE] [--title-bar PT]
     """
@@ -96,6 +145,14 @@ while !args.isEmpty {
     guard !args.isEmpty else { fail("missing value for \(flag)") }
     let value = args.removeFirst()
     switch flag {
+    case "--terminal":
+        guard let known = terminals[value] else {
+            fail("unknown terminal: \(value) (supported: \(terminals.keys.sorted().joined(separator: ", ")))")
+        }
+        terminal = known
+    case "--line-height":
+        guard let multiplier = Double(value), multiplier > 0 else { fail("invalid line height: \(value)") }
+        lineHeightOption = multiplier
     case "--family": family = value
     case "--style": style = value
     case "--size":
@@ -106,11 +163,16 @@ while !args.isEmpty {
     case "--dock-prefer": preferTile = dockSize(value)
     case "--title-bar":
         guard let pt = Double(value), pt >= 0 else { fail("invalid title bar height: \(value)") }
-        titleBarHeight = pt
+        titleBarOption = pt
     default: fail("unknown option: \(flag)\n\(usage)")
     }
 }
 guard minTile <= maxTile else { fail("--dock-min \(minTile) is larger than --dock-max \(maxTile)") }
+guard terminal.hasLineHeight || lineHeightOption == nil else {
+    fail("--line-height does not apply to \(terminal.name)")
+}
+let lineHeight = lineHeightOption ?? 1.0
+let titleBarHeight = titleBarOption ?? terminal.titleBarHeight
 
 // Defaults from chezmoi data
 // ----------------
@@ -154,7 +216,7 @@ func cellHeight(points: Double, scale: Double) -> Int {
     guard CTFontCopyFamilyName(font) as String == family,
         CTFontCopyName(font, kCTFontStyleNameKey) as String? == style
     else { fail("font not found: \(family) \(style)") }
-    return terminal.cellHeight(font)
+    return terminal.cellHeight(font, lineHeight)
 }
 
 // Screen and Dock
@@ -199,8 +261,9 @@ func format(_ points: Double) -> String {
 // Resolve the font first, so a bad family or style fails before any output.
 let cell = cellHeight(points: size, scale: scale)
 
-print("Terminal: \(terminal.name) (only supported terminal; others may not align)")
-print("Font:     \(family) \(style)")
+let supported = terminals.values.map(\.name).sorted().joined(separator: ", ")
+print("Terminal: \(terminal.name) (supported: \(supported); others may not align)")
+print("Font:     \(family) \(style)" + (terminal.hasLineHeight ? ", line height \(lineHeight)" : ""))
 print("Screen:   \(Int(screen.frame.width))x\(Int(screen.frame.height)) pt @\(format(scale))x")
 print("Bars:     menu \(format(menuBarHeight)) pt, title \(format(titleBarHeight)) pt")
 print("Dock:     size \(currentTile) (\(format(dockHeight)) pt tall)")
