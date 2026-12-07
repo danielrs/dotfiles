@@ -1,4 +1,23 @@
 
+// Terminal (`zellij terminal`).
+
+{{ $font := mergeOverwrite (deepCopy .fonts.config.terminal) (dig "overrides" "zellij" dict .fonts.config.terminal) -}}
+terminal {
+    opacity 1.0
+    blur false
+    font {{ $font.family | quote }}
+    font_size {{ $font.size }}
+    font_weight {{ $font.styles.normal | lower | quote }} // bold, italic, etc; are derived.
+    ligatures {{ $font.ligatures }}
+    line_height 1.0
+    padding_balance true // center on the window, rather than padding right and bottom edges.
+    // The bundled catppuccin-latte theme gives the window Crust (#dce0e8),
+    // a UI surface color; terminals use the lighter Base.
+    theme {
+      background "#eff1f5" // Catppuccin Latte Base.
+    }
+}
+
 // Keybinds.
 
 keybinds clear-defaults=true {

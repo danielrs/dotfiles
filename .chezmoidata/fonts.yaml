@@ -26,6 +26,8 @@ fonts:
             italic: Italic
             bold_italic: Medium Italic
         kitty: {}
+        zellij:
+          size: 13.5 # Matching alacritty.
   providers:
     - provider: maple-font
       base_url: https://github.com/subframe7536/maple-font/releases/latest/download
